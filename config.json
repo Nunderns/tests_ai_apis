@@ -1,4 +1,4 @@
 {
-  "apiKey": "YOUR_OPENAI_API_KEY",
-  "model": "PREFERRED_MODEL_NAME"
+  "apiKey": "SUA_CHAVE_OPENROUTER",
+  "model": "openai/gpt-4o"
 }

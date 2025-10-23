@@ -7,7 +7,7 @@
   },
   "dependencies": {
     "electron": "^28.1.0",
-    "openai": "^4.24.1",
+    "node-fetch": "^2.6.7",
     "screenshot-desktop": "^1.15.0"
   }
 }

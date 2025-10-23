@@ -2,7 +2,7 @@ const { app, BrowserWindow, globalShortcut } = require('electron');
 const path = require('path');
 const screenshot = require('screenshot-desktop');
 const fs = require('fs');
-const { OpenAI } = require('openai');
+const fetch = require('node-fetch');
 
 let config;
 try {
@@ -11,19 +11,45 @@ try {
   config = JSON.parse(configData);
   
   if (!config.apiKey) {
-    throw new Error("API key is missing in config.json");
-  }
-  
-  // Set default model if not specified
-  if (!config.model) {
-    config.model = "gpt-4o-mini";
-    console.log("Model not specified in config, using default:", config.model);
+    throw new Error('API key is required in config.json');
   }
 } catch (err) {
   console.error("Error reading config:", err);
   app.quit();
 }
-const openai = new OpenAI({ apiKey: config.apiKey });
+
+// Set default model if not specified
+if (!config.model) {
+  config.model = "gpt-4o-mini";
+}
+
+// OpenRouter API client
+const openrouter = {
+  async chatCompletions(messages) {
+    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${config.apiKey}`,
+        'Content-Type': 'application/json',
+        'HTTP-Referer': 'https://github.com/archangel0x01/oa-coder',
+        'X-Title': 'OA Coder'
+      },
+      body: JSON.stringify({
+        model: config.model,
+        messages: messages,
+        max_tokens: 5000
+      })
+    });
+    
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error?.message || 'Failed to get response from OpenRouter');
+    }
+    
+    const responseData = await response.json();
+    return responseData.choices[0].message.content;
+  }
+};
 
 let mainWindow;
 let screenshots = [];
@@ -95,32 +121,13 @@ async function processScreenshots() {
       });
     }
 
-    // Make the request
-    const response = await openai.chat.completions.create({
-      model: config.model,
-      messages: [{ role: "user", content: messages }],
-      max_tokens: 5000
-    });
+    // Make the request to OpenRouter
+    const response = await openrouter.chatCompletions([
+      { role: "user", content: messages }
+    ]);
 
     // Send the text to the renderer
-    mainWindow.webContents.send('analysis-result', response.choices[0].message.content);
-    
-    // // Create mock data for the response
-    // const mockResponse = {
-    //   choices: [
-    //       {
-    //           message: {
-    //               content: "This is the mocked response from the AI."
-    //           }
-    //       }
-    //   ]
-    // };
-
-    // // Simulate receiving the response
-    // const response = mockResponse;
-
-    // Send the text to the renderer
-    mainWindow.webContents.send('analysis-result', response.choices[0].message.content);
+    mainWindow.webContents.send('analysis-result', response);
     stage = 2;
   } catch (err) {
     console.error("Error in processScreenshots:", err);

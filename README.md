@@ -1,11 +1,11 @@
 # OA Coder
 
-OA Coder is an Electron application that captures screenshots and leverages the OpenAI API to analyze them. It can solve questions, generate code, or provide detailed answers based on screenshots. The app supports both single screenshot processing and multi-page mode for capturing multiple images before analysis.
+OA Coder is an Electron application that captures screenshots and leverages the OpenRouter API to analyze them. It can solve questions, generate code, or provide detailed answers based on screenshots. The app supports both single screenshot processing and multi-page mode for capturing multiple images before analysis.
 
 ## Features
 
 - **Screenshot Capture:** Use global keyboard shortcuts to capture the screen.
-- **OpenAI Integration:** Send captured screenshots to OpenAI's chat API for automated analysis.
+- **OpenRouter Integration:** Send captured screenshots to OpenRouter's API for automated analysis with support for multiple AI models.
 - **Multi-Page Mode:** Combine multiple screenshots for questions spanning several pages.
 - **Customizable UI:** Transparent, always-on-top window with an instruction banner and markdown-rendered responses.
 - **Global Shortcuts:** Easily control the application using keyboard shortcuts.
@@ -14,7 +14,7 @@ OA Coder is an Electron application that captures screenshots and leverages the 
 
 - [Node.js](https://nodejs.org/) (v14 or later recommended)
 - [npm](https://www.npmjs.com/) or [yarn](https://yarnpkg.com/)
-- An OpenAI API key
+- An OpenRouter API key (get one at [OpenRouter](https://openrouter.ai/))
 
 ## Installation
 
@@ -29,14 +29,15 @@ OA Coder is an Electron application that captures screenshots and leverages the 
    npm install
    ```
 3. **Configure the application:**
-   Create a config.json file in the project root with your OpenAI API key and (optionally) your desired model. For example:
+   Create a config.json file in the project root with your OpenRouter API key and (optionally) your desired model. For example:
     ```
     {
-      "apiKey": "YOUR_OPENAI_API_KEY",
-      "model": "gpt-4o-mini"
+      "apiKey": "YOUR_OPENROUTER_API_KEY",
+      "model": "openai/gpt-4o-mini"
     }
     ```
-  - Note: If the model field is omitted, the application defaults to "gpt-4o-mini".
+  - Note: The model should be in the format `provider/model-name`. If the model field is omitted, the application defaults to "openai/gpt-4o-mini".
+  - You can find available models at [OpenRouter Models](https://openrouter.ai/models)
 
 
 ## Usage
